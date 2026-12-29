@@ -1,0 +1,4 @@
+v0 0.8272
+{"mode": "test", "f": "fashion227.py", "octets": 227, "sha256": "d27d4aeb861359aad0cfd7e31df11657a637df6a538ced9eae97ae9ff196b7b3", "bonnes": 8428, "n": 10000, "acc": 0.8428, "wilson": [0.8355, 0.8498], "gagnees": 623, "perdues": 467, "p_mcnemar": 2.570925219321623e-06, "numpy": "2.5.4"}
+{"mode": "test", "f": "fashion275.py", "octets": 275, "sha256": "647e066ab35825443614dd13bc04b67905817da4ab7f7ead47e56b367e3a3349", "bonnes": 8607, "n": 10000, "acc": 0.8607, "wilson": [0.8538, 0.8673], "gagnees": 720, "perdues": 385, "p_mcnemar": 4.235346976978137e-24, "numpy": "2.5.4"}
+{"mode": "test", "f": "fashion380.py", "octets": 380, "sha256": "f011a40231bcd09c3e0951a2b7785f77b1d60426ca480c907e946b88cbf32e33", "bonnes": 8698, "n": 10000, "acc": 0.8698, "wilson": [0.8631, 0.8763], "gagnees": 775, "perdues": 349, "p_mcnemar": 1.042594505962407e-37, "numpy": "2.5.4"}

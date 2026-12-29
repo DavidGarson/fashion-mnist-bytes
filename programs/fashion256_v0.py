@@ -1,0 +1,1 @@
+from numpy import*;p=(fft.irfftn(tanh([X*9,*fabs(gradient(X*9))])).T[:8,:6].flat@c_[[*b"@W@Nlv3)CyQ<<x%y<f^=;ksY-62yV&.YFX/}VR@M[tpg&1?$M.!gspx)q@izQ<a@<3V<80<Wklp+ti2Fq@Aq,FVD/zC9Oi>tL:7K&-=-}|I-%]A/Os;r{R0kl4_d0:8F>NL?)Af[[<P1xV8x"]]**r_[12:22]).argmax()
