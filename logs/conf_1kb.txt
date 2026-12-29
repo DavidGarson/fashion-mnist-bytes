@@ -1,0 +1,2 @@
+v0 0.8368
+{"mode": "conf", "f": "fashion995.py", "octets": 995, "sha256": "37df4c634a33520e7f1655a11da8641b5775278e749287ec17f7b6b1b262f620", "bonnes": 4512, "n": 5000, "acc": 0.9024, "wilson": [0.8939, 0.9103], "gagnees": 471, "perdues": 143, "p_mcnemar": 8.602942495155729e-42, "numpy": "2.5.4"}

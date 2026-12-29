@@ -36,3 +36,10 @@ Budget de calcul fixé par l'auteur avant le lancement.
 - TEST : une seule lecture, sur un programme gelé (deux au plus, dont le témoin). Ce sera la troisième lecture du TEST au total.
 - Succès si >= 90 % au TEST. Sinon, le résultat est publié tel quel.
 - Écart, après environ 45 min d'essais pilotes : le réseau ternaire (environ 85 % en FIT-H, entraînement court) et le réseau à poids en puissances (84 % au mieux) sont abandonnés après les essais pilotes. Nouvelle piste : recette linéaire, avec plus de cartes fixes (gradient du gradient, décalages, tris). Seul FIT-H a servi à ce choix. Témoin linéaire agrandi : environ 86,5 % sur FIT-H.
+- Écart : une répétition générale de quelques minutes a lu SEL une fois. Son programme n'est pas repris, et ses résultats n'ont servi à aucun choix.
+- Écart : les hypothèses A2, A3 et A4 n'ont eu que des essais exploratoires à 2 graines, sans gain convaincant. Elles n'ont pas été testées selon le plan.
+- L'évolution a porté sur 147 programmes, suivie de 6 finalistes et d'une recherche longue de 42 minutes.
+
+## Résultat du volet 1 ko
+- Programme gelé : 995 octets. SEL : 89,66 %. CONF : 90,24 %. **TEST : 90,10 %** (intervalle à 95 % : 89,5 à 90,7 %). Objectif atteint.
+- Lectures du TEST au total : 3 (v0, version 1, volet 1 ko).
