@@ -1,76 +1,82 @@
 # Fashion-MNIST in bytes
 
-Complete image classifiers in a few hundred bytes of Python. Code, import and weights are all counted.
+Complete Fashion-MNIST classifiers in 227 to 995 bytes of Python. The import, the code and the weights all count.
 
-On the official Fashion-MNIST test set: **86.07 % in 275 bytes** and **90.10 % in 995 bytes**.
-
-| Program | Bytes | Test accuracy | 95 % interval |
+| Program | Bytes | Test accuracy | 95% interval |
 |---|---|---|---|
-| `programs/fashion227.py` | 227 | 84.28 % | 83.6 to 85.0 |
-| `programs/fashion275.py` | 275 | **86.07 %** | 85.4 to 86.7 |
-| `programs/fashion380.py` | 380 | 86.98 % | 86.3 to 87.6 |
-| `programs/fashion995.py` | 995 | **90.10 %** | 89.5 to 90.7 |
-| `programs/fashion256_v0.py` (first attempt) | 256 | 82.72 % | |
+| [`fashion227.py`](programs/fashion227.py) | 227 | 84.28% | 83.6 to 85.0 |
+| [`fashion275.py`](programs/fashion275.py) | 275 | **86.07%** | 85.4 to 86.7 |
+| [`fashion380.py`](programs/fashion380.py) | 380 | 86.98% | 86.3 to 87.6 |
+| [`fashion995.py`](programs/fashion995.py) | 995 | **90.10%** | 89.5 to 90.7 |
 
-For scale, one raw image is 784 bytes, and the Fashion-MNIST authors list 83.5 % for untrained human raters.
+For scale, one raw image is 784 bytes, and the dataset's authors list 83.5% for people with no fashion expertise.
 
-## Rules
+## Check it yourself
 
-- Input `X`: a 28x28 float array in [0, 1]. Output `p`: the class index.
-- Size is the file length in bytes. Python and NumPy are not counted.
-- The score is that of the file executed as is, one image at a time.
+You need Python 3.8 or later and NumPy. From the root of this repository:
 
-## Check it
+    mkdir -p data
+    for f in t10k-images-idx3-ubyte.gz t10k-labels-idx1-ubyte.gz; do
+      curl -L -o data/$f https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/$f
+    done
+    python verify.py data programs/fashion*.py
 
-Download the two official `t10k` files into `data/`, then:
+The programs contain control characters. Use the files as they are: copying and pasting their text breaks them.
 
-    pip install numpy
-    python verify.py data programs/fashion275.py
-
-The 275 and 995-byte programs give the same score with NumPy 2.3.5, 2.5.3 and 2.5.4. The programs contain control characters: use the files, do not copy and paste their text.
+**Rules.** `X` is a 28x28 float array in [0, 1], and the program sets `p` to the class index. Size is the length of the file. Python and NumPy are not counted. Each file is executed as is, one image at a time.
 
 ## How it works
 
-    argmax([*b"..."]**c_[12:22] @ irfftn(cbrt([X*4, *fabs(gradient(X*4)), sort(X*4)])).T[:8,:5].flat)
+This is `fashion275.py`, with its 160 weight bytes hidden:
 
-1. Four maps: the image, its absolute vertical and horizontal gradients, and each row with its pixels sorted.
-2. A cube root evens out the values.
-3. An inverse real FFT mixes the maps. The 160 lowest-frequency values are kept.
-4. Each value has one stored byte. Raised to the powers 12 to 21, with 64-bit overflow, it becomes ten pseudo-random weights, one per class.
-5. The highest score wins.
+```python
+from numpy import*;p=argmax([*b"..."]**c_[12:22]@fft.irfftn(cbrt([X*4,*fabs(gradient(X*4)),sort(X*4)])).T[:8,:5].flat)
+```
 
-The bytes are found by gradient descent on a relaxed mixture over all 123 usable characters, gradually hardened, followed by coordinate descent and iterated local search on a 6 GB consumer GPU. An evolutionary search over 315 programs chose the formula.
+1. **Maps.** Start from four 28x28 maps: the image, the absolute value of its two gradients, and the image with each row sorted.
+2. **Cube root.** It lifts faint values, so weak edges count too.
+3. **Fourier.** An inverse real FFT mixes the maps, and the 160 lowest-frequency values are kept as features.
+4. **Weights.** Each feature has one stored byte. Raised to the powers 12 to 21, it overflows 64-bit integers and gives ten pseudo-random weights, one per class.
+5. **Decision.** The class with the highest score wins.
 
-The 995-byte program keeps the same recipe with 792 stored bytes and richer fixed maps: gradients of the gradients, vertical and horizontal symmetry products and a running sum. A second evolutionary search over 147 programs chose it.
+There is no hidden layer: it is a linear classifier on fixed features. `fashion995.py` follows the same recipe with 792 weight bytes and more maps, mainly gradients of the gradients.
 
-## What the ablations say
+### Finding the bytes
 
-- Relaxation beats random starts by 7.6 points at equal time (4 seeds).
-- Allowing control characters adds 0.4 point for no extra byte (12 paired runs).
-- With the same 144 features, unconstrained weights reach 87.5 % against about 83.7 % for one byte per feature. Better features also helped a lot, so we cannot say which limit matters more.
+Each byte starts as a soft mixture of all 123 usable characters. Gradient descent trains the mixtures while they gradually harden into single characters. Coordinate descent and local search then refine the result. Two evolutionary searches, over 315 and 147 candidate programs, chose the feature formulas. Everything ran in one day on a 6 GB consumer GPU.
 
-## What did not work
+## What we learned
 
-All in short pilot runs, so these are not verdicts on the methods:
+Measured on held-out training images:
 
-- A small ternary convolutional network under 1 KB: about 85 % on held-out training images.
-- A one-hidden-layer network whose weights all come from the byte-to-powers trick: 84 % at best.
-- Scaling the 275-byte recipe to about 900 bytes without new maps: about 86.5 %.
-- 85 % in 250 bytes was a stated goal and was missed (84.28 %).
+- **The soft start matters most.** It beats random starts by 7.6 points at equal time (4 seeds).
+- **Control characters are free accuracy.** Allowing them adds 0.4 points (12 paired runs).
+- **One byte per ten weights has a cost.** With the same 144 features, unconstrained weights reach 87.5%, against about 83.7%.
+- **At 1 KB, better maps beat more frequencies.** Enlarging the small recipe gave about 86.5%. Adding gradients of gradients gave about 89% in the same short test.
+
+Two ideas failed in short pilot runs, which is not a verdict on the methods: a small ternary convolutional network (about 85%), and a one-hidden-layer network with weights made from powers (84% at best).
 
 ## Limits
 
-- The test set was read three times in total: for the first attempt, for the three small frozen programs, and for the 995-byte one. No program was tuned after its reading.
-- 90 % was the goal at 1 KB. The score is 90.10 %, but the 95 % interval goes down to 89.5 %.
-- The 995-byte program starts to overfit: 91.6 % on training images.
-- The selection split had been used by the first attempt and by two short rehearsals. See the deviations in `docs/` (in French).
-- Shirts are the weak spot: 62.5 % at 275 bytes, 71.4 % at 995.
-- We found no other Fashion-MNIST program under 1 KB, but we do not claim a world record.
+- **Test set.** It was read three times in total: for a first 256-byte attempt (82.72%), for the three small programs together, and for the 995-byte program. No program was changed after its own reading.
+- **Thin margin.** The 995-byte program passes 90% by 10 images out of 10,000, and it overfits a little (91.6% on training images).
+- **Selection data.** The split used to choose the finalists had already been seen by the first attempt and by two short rehearsals.
+- **Shirts.** They remain the hardest class: 62.5% at 275 bytes and 71.4% at 995.
+- **No record claimed.** We found no other Fashion-MNIST program under 1 KB, but there may be one.
+
+## What is in this repository
+
+| Folder | Content |
+|---|---|
+| `programs/` | The classifiers and their SHA-256 sums |
+| `docs/` | The two protocols, written before the searches, with their deviations (in French) |
+| `logs/` | The search logs, including the failed pilots |
+| `search/` | The search code, kept as it was run. It needs PyTorch and a CUDA GPU, and is not packaged for reuse |
 
 ## Credits
 
-Author: David Garson. The search, code and experiments were carried out with Claude (Anthropic).
-The byte-to-powers weight trick comes from Miles Cranmer's 154-byte MNIST classifier. Dataset: Zalando Research (MIT licence).
-## Licence
+By David Garson. The search, code and experiments were carried out with Claude (Anthropic).
 
-MIT, see `LICENSE`.
+The trick of turning one byte into ten weights comes from Miles Cranmer's 154-byte MNIST classifier, which also started the [MNIST byte golf bench](https://github.com/paperpaper886/mnist-byte-golf-bench). The data is [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) by Zalando Research.
+
+MIT licence, see [`LICENSE`](LICENSE).
