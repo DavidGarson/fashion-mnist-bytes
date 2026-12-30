@@ -2,6 +2,8 @@
 
 Complete Fashion-MNIST classifiers in 227 to 1,009 bytes of Python. The import, the code and the weights all count.
 
+**[Try the demo in your browser](https://huggingface.co/spaces/DijoSwiki/fashion-mnist-bytes).** It runs the programs from 227 to 995 bytes on the official test images, and shows their weights.
+
 The core idea is not ours. It comes from [Miles Cranmer's 154-byte MNIST classifier](https://x.com/MilesCranmer/status/2137236204248764563). See [Origin of the idea](#origin-of-the-idea).
 
 | Program | Bytes | Test accuracy | 95% interval |
