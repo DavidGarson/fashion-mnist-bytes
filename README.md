@@ -2,6 +2,8 @@
 
 Complete Fashion-MNIST classifiers in 227 to 995 bytes of Python. The import, the code and the weights all count.
 
+The core idea is not ours. It comes from [Miles Cranmer's 154-byte MNIST classifier](https://x.com/MilesCranmer/status/2137236204248764563). See [Origin of the idea](#origin-of-the-idea).
+
 | Program | Bytes | Test accuracy | 95% interval |
 |---|---|---|---|
 | [`fashion227.py`](programs/fashion227.py) | 227 | 84.28% | 83.6 to 85.0 |
@@ -83,10 +85,29 @@ Two ideas failed in short pilot runs, which is not a verdict on the methods: a s
 | `logs/` | The search logs, including the failed pilots |
 | `search/` | The search code, kept as it was run. It needs PyTorch and a CUDA GPU, and is not packaged for reuse |
 
+## Origin of the idea
+
+On 27 December 2026, Miles Cranmer published a 154-byte Python program that reads MNIST digits with 95.11% accuracy, found with Astra and PySR [1]. This project applies his recipe to a harder dataset.
+
+**Taken from his program:** weights made by raising the bytes of a string to ten powers with 64-bit overflow, features from image gradients mixed by an inverse real FFT, and a single linear decision.
+
+**Taken from the community that followed:** the shorter form `argmax([*b"..."]**c_[12:22]@...)`. We saw it in the ByteDigits [2] and byte-sized-classifiers [3] projects, and do not know who wrote it first. The MNIST byte golf bench [4] collects these programs.
+
+**Added here:** the Fashion-MNIST programs, maps with sorted rows and gradients of gradients, the search by gradually hardened mixtures of characters, and a protocol that keeps the test set apart.
+
+Storing something small and generating many weights from it is an older idea in model compression. Two examples are HashedNets, where a hash function decides which connections share a weight [5], and Minimal Random Code Learning, which encodes a random set of weights [6]. We cite them as related work, not as sources of Cranmer's program.
+
+1. Miles Cranmer, [original post](https://x.com/MilesCranmer/status/2137236204248764563), 27 December 2026. Independent analysis by Teo Zeng: [Two typos in a 154-byte digit reader](https://teozeng.dev/blogs/2026/12/27/two-typos-in-154-bytes.html).
+2. [ByteDigits](https://github.com/Kane1440/ByteDigits), GitHub.
+3. [byte-sized-classifiers](https://github.com/elcronos/byte-sized-classifiers), GitHub.
+4. [MNIST byte golf bench](https://github.com/paperpaper886/mnist-byte-golf-bench), GitHub.
+5. W. Chen, J. T. Wilson, S. Tyree, K. Q. Weinberger and Y. Chen, [Compressing Neural Networks with the Hashing Trick](https://arxiv.org/abs/1504.04788), 2015.
+6. M. Havasi, R. Peharz and J. M. Hernández-Lobato, [Minimal Random Code Learning: Getting Bits Back from Compressed Model Parameters](https://arxiv.org/abs/1810.00440), 2018.
+
 ## Credits
 
 By David Garson. The search, code and experiments were carried out with Claude (Anthropic).
 
-The trick of turning one byte into ten weights comes from Miles Cranmer's 154-byte MNIST classifier, which also started the [MNIST byte golf bench](https://github.com/paperpaper886/mnist-byte-golf-bench). The data is [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) by Zalando Research.
+The data is [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) by Zalando Research.
 
 MIT licence, see [`LICENSE`](LICENSE).
