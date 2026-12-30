@@ -1,0 +1,6 @@
+{"role": "conf", "f": "A_248.py", "octets": 248, "bonnes": 4318, "n": 5000, "acc": 0.8636, "ic": [0.8538, 0.8728], "numpy": "2.5.3", "pred": "07c00a80ec39", "sha256": "ce98f664c0014b76c965162c0e9e119c4fa34f02e9aa4b95b56bc9f9a8b6135c"}
+{"role": "conf", "f": "temoinA_269.py", "octets": 269, "bonnes": 4325, "n": 5000, "acc": 0.865, "ic": [0.8552, 0.8742], "numpy": "2.5.3", "pred": "7358c3db3549", "sha256": "8af74519d5b0a259bce9830c1806e7e3cafe2a0a311771711503ffb8d0bb5ac2"}
+{"role": "conf", "f": "B_1009.py", "octets": 1009, "bonnes": 4569, "n": 5000, "acc": 0.9138, "ic": [0.9057, 0.9213], "numpy": "2.5.3", "pred": "8795cd4a3c9a", "sha256": "09f34b784686492c3c799576692c7de1f2636fa76a6d019f6d8a853bb67c03d0"}
+{"role": "conf", "f": "temoinB_995.py", "octets": 995, "bonnes": 4530, "n": 5000, "acc": 0.906, "ic": [0.8976, 0.9138], "numpy": "2.5.3", "pred": "10aae8a0230c", "sha256": "63aeca9640c5c590f6127d04b6877efe50eb1319becd0ea7ab7b055cc1699253"}
+{"role": "conf", "nouveau": "A_248.py", "reference": "temoinA_269.py", "gagnees": 222, "perdues": 229, "ecart": -0.0014, "ic": [-0.0097, 0.0069], "p_mcnemar": 0.7775748960188759}
+{"role": "conf", "nouveau": "B_1009.py", "reference": "temoinB_995.py", "gagnees": 137, "perdues": 98, "ecart": 0.0078, "ic": [0.0018, 0.0138], "p_mcnemar": 0.013013144573388997}

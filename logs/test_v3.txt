@@ -1,0 +1,6 @@
+{"role": "test", "f": "A_248.py", "octets": 248, "bonnes": 8583, "n": 10000, "acc": 0.8583, "ic": [0.8513, 0.865], "numpy": "2.5.3", "pred": "6f8f86b933d2", "sha256": "ce98f664c0014b76c965162c0e9e119c4fa34f02e9aa4b95b56bc9f9a8b6135c"}
+{"role": "test", "f": "fashion269.py", "octets": 269, "bonnes": 8607, "n": 10000, "acc": 0.8607, "ic": [0.8538, 0.8673], "numpy": "2.5.3", "pred": "bf918e09d721", "sha256": "074c837bff73dd888a883e5897029f59caba34b364f2d7fc14b8c766f5418bd0"}
+{"role": "test", "f": "B_1009.py", "octets": 1009, "bonnes": 9048, "n": 10000, "acc": 0.9048, "ic": [0.8989, 0.9104], "numpy": "2.5.3", "pred": "b8776c7163db", "sha256": "09f34b784686492c3c799576692c7de1f2636fa76a6d019f6d8a853bb67c03d0"}
+{"role": "test", "f": "fashion995.py", "octets": 995, "bonnes": 9010, "n": 10000, "acc": 0.901, "ic": [0.895, 0.9067], "numpy": "2.5.3", "pred": "694f910f79c8", "sha256": "37df4c634a33520e7f1655a11da8641b5775278e749287ec17f7b6b1b262f620"}
+{"role": "test", "nouveau": "A_248.py", "reference": "fashion269.py", "gagnees": 464, "perdues": 488, "ecart": -0.0024, "ic": [-0.0084, 0.0036], "p_mcnemar": 0.4560268073157985}
+{"role": "test", "nouveau": "B_1009.py", "reference": "fashion995.py", "gagnees": 296, "perdues": 258, "ecart": 0.0038, "ic": [-0.0008, 0.0084], "p_mcnemar": 0.11587466347214263}

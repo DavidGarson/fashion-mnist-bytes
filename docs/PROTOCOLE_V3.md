@@ -48,3 +48,17 @@ Les fichiers réels sont exécutés tels quels, image par image, par un script s
 - Première exécution arrêtée après environ 12 minutes, pendant l'exploration A. Le calcul rapide des cartes utilisait une transformée sur deux axes, alors que les programmes la font sur trois. Mesure sur processeur : 84,2 % contre 85,6 % à recette égale (255 octets, 2 graines). Seul TRI3 avait été lu. Le calcul rapide reproduit maintenant les vrais programmes (150 recettes au hasard sur 150), et l'exploration repart de zéro. L'hypothèse H3 est donc tranchée avant le lancement : transformée sur tous les axes.
 - L'ordre des cartes compte avec cette transformée : l'exploration peut maintenant le changer.
 - Essai sur processeur : garder aussi les fréquences négatives n'apporte rien à 261 octets ou moins (11 découpes, 2 graines). Non retenu.
+
+## Résultats
+| Programme | SEL3 | CONF3 | TEST | Référence au TEST | Écart apparié (IC à 95 %) |
+|---|---|---|---|---|---|
+| `fashion248.py` (A) | 86,34 % | 86,36 % | 85,83 % | 86,07 % (269 octets) | −0,24 (−0,84 à +0,36) |
+| `fashion1009.py` (B) | 91,50 % | 91,38 % | **90,48 %** | 90,10 % (995 octets) | +0,38 (−0,08 à +0,84) |
+
+- **A : échec au critère** (86,07 % requis). L'écart n'est pas concluant (McNemar p = 0,46).
+- **B : succès au critère** (plus de 90,10 %). La cible de 90,5 % est manquée de 2 images, et l'écart apparié n'est pas concluant à lui seul (McNemar p = 0,12). Contre la même recette réentraînée, sur CONF3 : +0,78 (IC 0,18 à 1,38 ; p = 0,013).
+- Barrières : A à −0,14 point du témoin sur CONF3, B à +0,78. Les deux volets ont été lus au TEST. Lectures du TEST au total : 4.
+- H1 (décalages) et H2 (professeur) : aucun gain retenu. H4 : aucun gain retenu.
+- Piste des contours par orientation : absente des huit meilleures recettes de B.
+- La recherche longue n'a rien amélioré pour B.
+- Ces programmes demandent NumPy 2 ou plus récent, à cause de `abs`. Prédictions identiques avec NumPy 2.3.5 et 2.5.3.
