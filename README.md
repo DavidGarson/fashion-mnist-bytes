@@ -7,9 +7,11 @@ The core idea is not ours. It comes from [Miles Cranmer's 154-byte MNIST classif
 | Program | Bytes | Test accuracy | 95% interval |
 |---|---|---|---|
 | [`fashion227.py`](programs/fashion227.py) | 227 | 84.28% | 83.6 to 85.0 |
-| [`fashion275.py`](programs/fashion275.py) | 275 | **86.07%** | 85.4 to 86.7 |
-| [`fashion380.py`](programs/fashion380.py) | 380 | 86.98% | 86.3 to 87.6 |
+| [`fashion269.py`](programs/fashion269.py) | 269 | **86.07%** | 85.4 to 86.7 |
+| [`fashion374.py`](programs/fashion374.py) | 374 | 86.98% | 86.3 to 87.6 |
 | [`fashion995.py`](programs/fashion995.py) | 995 | **90.10%** | 89.5 to 90.7 |
+
+The 269- and 374-byte files are shorter rewrites of our first 275- and 380-byte programs, with the same weights and the same answers. The originals are still in [`programs/`](programs). [Why six bytes could go](#six-bytes-that-did-nothing).
 
 For scale, one raw image is 784 bytes, and the dataset's authors list 83.5% for people with no fashion expertise.
 
@@ -29,10 +31,10 @@ The programs contain control characters. Use the files as they are: copying and 
 
 ## How it works
 
-This is `fashion275.py`, with its 160 weight bytes hidden:
+This is `fashion269.py`, with its 160 weight bytes hidden:
 
 ```python
-from numpy import*;p=argmax([*b"..."]**c_[12:22]@fft.irfftn(cbrt([X*4,*fabs(gradient(X*4)),sort(X*4)])).T[:8,:5].flat)
+from numpy import*;p=argmax([*b"..."]**c_[12:22]@fft.irfftn(cbrt([X,*fabs(gradient(X)),sort(X)])).T[:8,:5].flat)
 ```
 
 1. **Maps.** Start from four 28x28 maps: the image, the absolute value of its two gradients, and the image with each row sorted.
@@ -53,6 +55,12 @@ They are the characters between the quotes. To a computer, `K` is the number 75.
 
 So one byte gives ten weights, and the 792 characters of `fashion995.py` give 7,920. The price is that weights cannot be set one by one. For each position, training picks the character whose ten weights help most, among 123 usable ones.
 
+### Six bytes that did nothing
+
+The first versions multiplied the image by 4 or by 9 before the cube root. That changes nothing. Gradients and sorting keep the factor, the cube root turns it into another constant, and the Fourier transform keeps that constant too. All ten scores are multiplied by the same positive number, so the highest one stays the highest.
+
+Rounding could still have changed a close call, so we compared the answers. They are identical on the 10,000 test images with NumPy 2.3.5, 2.5.3 and the browser build of 2.6.0. `fashion227.py` keeps its factor, because it uses `tanh`, where scale matters.
+
 ### Finding the bytes
 
 Each byte starts as a soft mixture of all 123 usable characters. Gradient descent trains the mixtures while they gradually harden into single characters. Coordinate descent and local search then refine the result. Two evolutionary searches, over 315 and 147 candidate programs, chose the feature formulas. Everything ran in one day on a 6 GB consumer GPU.
@@ -70,11 +78,11 @@ Two ideas failed in short pilot runs, which is not a verdict on the methods: a s
 
 ## Limits
 
-- **Test set.** It was read three times in total: for a first 256-byte attempt (82.72%), for the three small programs together, and for the 995-byte program. No program was changed after its own reading.
+- **Test set.** It was read three times in total: for a first 256-byte attempt (82.72%), for the three small programs together, and for the 995-byte program. No weight was changed after its program's reading. The 269- and 374-byte rewrites came later and have no reading of their own: they inherit the scores of the originals because their answers are identical.
 - **Thin margin.** The 995-byte program passes 90% by 10 images out of 10,000, and it overfits a little (91.6% on training images).
 - **Selection data.** The split used to choose the finalists had already been seen by the first attempt and by two short rehearsals.
-- **Shirts.** They remain the hardest class: 62.5% at 275 bytes and 71.4% at 995.
-- **No record claimed.** We found no other Fashion-MNIST program under 1 KB, but there may be one.
+- **Shirts.** They remain the hardest class: 62.5% at 269 bytes and 71.4% at 995.
+- **No record claimed.** Smaller programs exist: [CrumbForge](https://github.com/joe10897/Crumbforge) reports 65.95% on Fashion-MNIST in 154 bytes. An earlier version of this page said that we had found no other program under 1 KB, which was wrong. There may be more.
 
 ## What is in this repository
 

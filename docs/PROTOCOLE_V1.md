@@ -55,3 +55,4 @@ Graines fixées, code et journal conservés, vérification finale par un script 
 - Le TEST est limite a 3 programmes : un par niche de taille.
 - 19 min après le lancement, TEST v1 non lu : l'auteur fixe le seuil de publication à 85 % au TEST en 300 octets ou moins (niches 250 et 300).
 - 19 min après le lancement : les programmes finaux pourront être raccourcis par réécriture équivalente (`[*b"..."]**c_[a:b]`, `argmax(...)`) avant le gel, seulement si les prédictions sont identiques sur SEL+CONF. Aucun poids n'est changé.
+- Après publication : `fashion269.py` et `fashion374.py` sont des réécritures de `fashion275.py` et `fashion380.py` sans le facteur d'échelle (`*4`, `*9`), inutile avant une racine cubique. Aucun poids n'est changé. Les prédictions sont identiques sur les 10 000 images du TEST ; ses étiquettes n'ont pas été relues.
