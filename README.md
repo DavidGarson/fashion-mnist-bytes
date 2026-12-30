@@ -41,6 +41,16 @@ from numpy import*;p=argmax([*b"..."]**c_[12:22]@fft.irfftn(cbrt([X*4,*fabs(grad
 
 There is no hidden layer: it is a linear classifier on fixed features. `fashion995.py` follows the same recipe with 792 weight bytes and more maps, mainly gradients of the gradients.
 
+### Where are the weights?
+
+They are the characters between the quotes. To a computer, `K` is the number 75. The program computes 75^12, 75^13 and so on up to 75^21. These numbers are too large for 64-bit integers, so they wrap around, like an odometer passing zero, and look random. Those are the ten weights, one per class. For `K`, in units of 10^18:
+
+| T-shirt | Trousers | Pullover | Dress | Coat | Sandal | Shirt | Sneaker | Bag | Ankle boot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| +3.3 | +7.1 | −0.5 | −0.8 | −4.2 | −4.4 | +0.9 | −9.1 | −2.9 | +2.1 |
+
+So one byte gives ten weights, and the 792 characters of `fashion995.py` give 7,920. The price is that weights cannot be set one by one. For each position, training picks the character whose ten weights help most, among 123 usable ones.
+
 ### Finding the bytes
 
 Each byte starts as a soft mixture of all 123 usable characters. Gradient descent trains the mixtures while they gradually harden into single characters. Coordinate descent and local search then refine the result. Two evolutionary searches, over 315 and 147 candidate programs, chose the feature formulas. Everything ran in one day on a 6 GB consumer GPU.
