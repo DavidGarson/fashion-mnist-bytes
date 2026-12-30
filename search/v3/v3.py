@@ -9,6 +9,7 @@ P=np.random.default_rng(0).permutation(60000);P=P[np.r_[0:30000,40000:60000,3000
 # 0-40000 entrainement, 40000-50000 TRI3, 50000-55000 SEL3, 55000-60000 CONF3 (jamais lu ici)
 nA,nE=40000//Q,30000//Q;IA=np.arange(nA);IE=np.arange(nE);IH=np.arange(40000,40000+10000//Q);IS=np.arange(50000,55000) if Q==1 else np.arange(30000,31000)  # une repetition ne lit pas SEL3
 NS={};exec('from numpy import*',NS)
+_w=np.full(28,2.);_w[[0,27]]=1;NS['U_']=_w[:,None]*np.exp(2j*np.pi*np.outer(np.arange(28),np.arange(14))/54);NS['V_']=np.exp(2j*np.pi*np.outer(np.arange(28),np.arange(6))/28)
 def _f(a):
     pre,e,idx,sh=a;cp=compile(pre,'p','exec');c=compile(e,'e','eval');r=[]
     with np.errstate(all='ignore'):
@@ -46,12 +47,12 @@ def corps(it):   # listes de cartes -> (prefixe, expression) la plus courte
             return e
         L=[f(e) for e in two]+['*'+f(e,1) for e in pa]+['*vstack('+f(e)+')' for e in mu]
         if '1' in m and mu and not pa:continue
-        op.append((pre,'['+','.join(L)+']'))
-        if len(two)%2==0:op.append((pre,'['+','.join([f'[{two[i]},{two[i+1]}]' for i in range(0,len(two),2)]+[f(e) for e in pa]+['*'+f(e) for e in mu])+']'))
+        op.append((pre,'['+','.join(L)+']',two+pa+mu,0))
+        if len(two)%2==0:op.append((pre,'['+','.join([f'[{two[i]},{two[i+1]}]' for i in range(0,len(two),2)]+[f(e) for e in pa]+['*'+f(e) for e in mu])+']',two+pa+mu,1))
     return min(op,key=lambda o:len(o[0])+len(o[1]))
 def nmap(it):return sum(NM[e] for e in it)
-def rec(it,i,j,al='L1',r=13,tr='irfft2'):
-    pre,l=corps(it);return dict(it=list(it),i=i,j=j,al=al,r=r,pre=pre,e=f'fft.{tr}(cbrt({l})).T[:{i},:{j}].flat',N=i*j*nmap(it))
+def rec(it,i,j,al='L1',r=13,tr='irfftn'):
+    pre,l,od,pr=corps(it);return dict(it=list(it),od=od,pr=pr,i=i,j=j,al=al,r=r,pre=pre,e=f'fft.{tr}(cbrt({l})).T[:{i},:{j}].flat',N=i*j*nmap(it))
 def texte(c,w=b''):
     h,q=(b'#coding:l1\n',(b'[*map(ord,"',b'")]')) if c['al']=='L1' else (b'',(b'[*b"',b'"]'))
     return h+b'from numpy import*;'+c['pre'].encode()+b'p=argmax('+q[0]+w+q[1]+f"**c_[{c['r']}:{c['r']+10}]@{c['e']})".encode()
@@ -108,13 +109,17 @@ def prof():
     p=(out[0]+out[1])/2;i=torch.arange(nA,device=dev);p[:nA]=torch.where((i%2==0)[:,None],out[1][:nA],out[0][:nA]);return p
 # --- exploration
 def blocs():
-    CA,m={},(14,7);id=np.r_[IE,IH];pre='V=X*0+gradient(X);G=abs(V)'
+    CA={};id=np.r_[IE,IH];pre='V=X*0+gradient(X);G=abs(V)'
     for e,_ in BL:
-        a=feats(pre,f'fft.irfft2(cbrt(array({e})*1.)).T[:14,:7]',id);k=a.shape[1]//98;NM[e]=k
-        CA[e]=torch.tensor(a.reshape(len(id),14,7,k),device=dev).half()
+        a=feats(pre,f'ascontiguousarray(tensordot(cbrt((array({e})*1.).reshape(-1,28,28))@U_,V_,(1,0)).transpose(1,2,0)).view(float)/99',id);k=a.shape[1]//168;NM[e]=k
+        CA[e]=torch.tensor(a.reshape(len(id),14,6,k,2),device=dev).half()
     log(cartes=sum(NM.values()),blocs=len(BL));return CA
+def mix(c):   # irfftn exact a partir du cache complexe : dephasage le long de l'axe des cartes
+    Z=torch.cat([CA[e][:,:c['i'],:c['j']].float() for e in c['od']],3);M=Z.shape[3];k=np.arange(M)
+    h=np.outer(k,k)/M if not c['pr'] else np.outer(k//2,k//2)/(M//2)+np.outer(k%2,k%2)/2
+    h=torch.tensor(2*np.pi*h,dtype=torch.float32,device=dev);return (Z[...,0]@h.cos()-Z[...,1]@h.sin()).reshape(len(Z),-1)
 def ev(c,seed,R=6,steps=500,sweeps=1):
-    F=torch.cat([CA[e][:,:c['i'],:c['j']].float().reshape(len(IE)+len(IH),-1) for e in c['it']],1);F/=F[:nE].std();D=DD(c['al'],c['r'])
+    F=mix(c);F/=F[:nE].std();D=DD(c['al'],c['r'])
     C,s=relax(F[:nE],D,TE,R=R,steps=steps,seed=seed)
     if sweeps:C,s,L=cd(F[:nE],D,TE,C,s,sweeps=sweeps,K=3)
     return acc(F[nE:],D,C,Y[IH]).mean().item()
@@ -127,11 +132,11 @@ def explore(nom,lims,base,dur,kmax,**kw):
     def taille(it,al,r):   # decoupe au hasard qui remplit la limite
         lim=rr.choice(lims);o=[]
         for i in range(3,15):
-            for j in range(2,8):
+            for j in range(2,7):
                 c=rec(it,i,j,al,r)
                 if lim-(18 if lim<400 else 45)<=oct(c)<=lim and i>=j:o.append(c)
         return rr.choice(o) if o else None
-    def cle(c):return (tuple(sorted(c['it'])),c['i'],c['j'],c['al'],c['r'])
+    def cle(c):return (tuple(c['it']),c['i'],c['j'],c['al'],c['r'])
     def top(lim,k):return sorted([v for v in pop.values() if oct(v[0])<=lim],key=lambda v:-np.mean(v[1])+.003/len(v[1]))[:k]
     file=[b for b in base]
     while time.time()-t0<dur*60*SC and not os.path.exists(B+'STOP'):
@@ -145,7 +150,8 @@ def explore(nom,lims,base,dur,kmax,**kw):
                 if u<.35 and len(it)<kmax:it.append(rr.choice([e for e,_ in BL if e not in it]))
                 elif u<.6 and len(it)>1:it.remove(rr.choice(it))
                 elif u<.85:it[rr.randrange(len(it))]=rr.choice([e for e,_ in BL if e not in it])
-                elif u<.93:al,r=rr.choice([('L1',13),('L1',13),('L1',12),('L1',15),('CT',12)])
+                elif u<.94 and len(it)>1:a,b=rr.sample(range(len(it)),2);it[a],it[b]=it[b],it[a]
+                else:al,r=rr.choice([('L1',13),('L1',13),('L1',12),('L1',15),('CT',12)])
             c=taille(it,al,r)
         if c is None or cle(c) in pop:continue
         try:a=ev(c,n,**kw)
@@ -171,12 +177,10 @@ def hyp(nom,c,PT,seeds,R,steps):
     if len(c['it'])>1:
         for r in(12,14,15):
             if r!=c['r']:note(f'H4 r={r}',run({**c,'r':r},F,H,T))
-        n={**c,'e':c['e'].replace('irfft2','irfftn')};F,H=gpu(feats(n['pre'],n['e'],IA),feats(n['pre'],n['e'],IH));note('H3 irfftn',run(n,F,H,T))
     return res
 def applique(c,res):
     c=dict(c);r=[k for k in res if k[:2]=='H4' and res[k]]
     if r:c['r']=int(max(r,key=res.get).split('=')[1])
-    if res.get('H3 irfftn'):c['e']=c['e'].replace('irfft2','irfftn')
     return c
 # --- finalistes : 50 000 images, choix sur SEL3
 def donnees(c,res,PT):

@@ -45,3 +45,6 @@ Les fichiers réels sont exécutés tels quels, image par image, par un script s
 ## Écarts
 - Avant le lancement : une répétition miniature (400 images d'entraînement) a lu SEL3 une fois. Ses programmes ne sont pas repris et ses scores n'ont servi à aucun choix. Le code a ensuite été corrigé pour qu'une répétition ne lise plus SEL3.
 - Avant le lancement : si une hypothèse est retenue, la meilleure recette reste aussi candidate sans aucun changement, soit quatre recettes et le témoin.
+- Première exécution arrêtée après environ 12 minutes, pendant l'exploration A. Le calcul rapide des cartes utilisait une transformée sur deux axes, alors que les programmes la font sur trois. Mesure sur processeur : 84,2 % contre 85,6 % à recette égale (255 octets, 2 graines). Seul TRI3 avait été lu. Le calcul rapide reproduit maintenant les vrais programmes (150 recettes au hasard sur 150), et l'exploration repart de zéro. L'hypothèse H3 est donc tranchée avant le lancement : transformée sur tous les axes.
+- L'ordre des cartes compte avec cette transformée : l'exploration peut maintenant le changer.
+- Essai sur processeur : garder aussi les fréquences négatives n'apporte rien à 261 octets ou moins (11 découpes, 2 graines). Non retenu.
