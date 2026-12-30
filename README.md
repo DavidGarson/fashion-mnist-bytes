@@ -1,6 +1,6 @@
 # Fashion-MNIST in bytes
 
-Complete Fashion-MNIST classifiers in 227 to 995 bytes of Python. The import, the code and the weights all count.
+Complete Fashion-MNIST classifiers in 227 to 1,009 bytes of Python. The import, the code and the weights all count.
 
 The core idea is not ours. It comes from [Miles Cranmer's 154-byte MNIST classifier](https://x.com/MilesCranmer/status/2137236204248764563). See [Origin of the idea](#origin-of-the-idea).
 
@@ -9,7 +9,8 @@ The core idea is not ours. It comes from [Miles Cranmer's 154-byte MNIST classif
 | [`fashion227.py`](programs/fashion227.py) | 227 | 84.28% | 83.6 to 85.0 |
 | [`fashion269.py`](programs/fashion269.py) | 269 | **86.07%** | 85.4 to 86.7 |
 | [`fashion374.py`](programs/fashion374.py) | 374 | 86.98% | 86.3 to 87.6 |
-| [`fashion995.py`](programs/fashion995.py) | 995 | **90.10%** | 89.5 to 90.7 |
+| [`fashion995.py`](programs/fashion995.py) | 995 | 90.10% | 89.5 to 90.7 |
+| [`fashion1009.py`](programs/fashion1009.py) | 1,009 | **90.48%** | 89.9 to 91.0 |
 
 The 269- and 374-byte files are shorter rewrites of our first 275- and 380-byte programs, with the same weights and the same answers. The originals are still in [`programs/`](programs). [Why six bytes could go](#six-bytes-that-did-nothing).
 
@@ -17,7 +18,7 @@ For scale, one raw image is 784 bytes, and the dataset's authors list 83.5% for 
 
 ## Check it yourself
 
-You need Python 3.8 or later and NumPy. From the root of this repository:
+You need Python 3.8 or later and NumPy. `fashion1009.py` and `fashion248.py` need NumPy 2 or later. From the root of this repository:
 
     mkdir -p data
     for f in t10k-images-idx3-ubyte.gz t10k-labels-idx1-ubyte.gz; do
@@ -25,7 +26,7 @@ You need Python 3.8 or later and NumPy. From the root of this repository:
     done
     python verify.py data programs/fashion*.py
 
-The programs contain control characters. Use the files as they are: copying and pasting their text breaks them.
+The programs contain control characters, and two of them contain Latin-1 bytes. Use the files as they are: copying and pasting their text breaks them.
 
 **Rules.** `X` is a 28x28 float array in [0, 1], and the program sets `p` to the class index. Size is the length of the file. Python and NumPy are not counted. Each file is executed as is, one image at a time.
 
@@ -43,7 +44,7 @@ from numpy import*;p=argmax([*b"..."]**c_[12:22]@fft.irfftn(cbrt([X,*fabs(gradie
 4. **Weights.** Each feature has one stored byte. Raised to the powers 12 to 21, it overflows 64-bit integers and gives ten pseudo-random weights, one per class.
 5. **Decision.** The class with the highest score wins.
 
-There is no hidden layer: it is a linear classifier on fixed features. `fashion995.py` follows the same recipe with 792 weight bytes and more maps, mainly gradients of the gradients.
+There is no hidden layer: it is a linear classifier on fixed features. The two largest programs follow the same recipe with more maps and more weight bytes: 792 and 756. `fashion995.py` mainly adds gradients of the gradients. `fashion1009.py` also sorts the edges, compares them with their mirror image, and gives bright-to-dark and dark-to-bright edges different maps.
 
 ### Where are the weights?
 
@@ -53,7 +54,7 @@ They are the characters between the quotes. To a computer, `K` is the number 75.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | +3.3 | +7.1 | −0.5 | −0.8 | −4.2 | −4.4 | +0.9 | −9.1 | −2.9 | +2.1 |
 
-So one byte gives ten weights, and the 792 characters of `fashion995.py` give 7,920. The price is that weights cannot be set one by one. For each position, training picks the character whose ten weights help most, among 123 usable ones.
+So one byte gives ten weights, and the 792 characters of `fashion995.py` give 7,920. The price is that weights cannot be set one by one. For each position, training picks the character whose ten weights help most, among 123 usable ones. `fashion1009.py` declares the Latin-1 encoding, which costs 19 bytes and raises the choice to 251.
 
 ### Six bytes that did nothing
 
@@ -63,7 +64,7 @@ Rounding could still have changed a close call, so we compared the answers. They
 
 ### Finding the bytes
 
-Each byte starts as a soft mixture of all 123 usable characters. Gradient descent trains the mixtures while they gradually harden into single characters. Coordinate descent and local search then refine the result. Two evolutionary searches, over 315 and 147 candidate programs, chose the feature formulas. Everything ran in one day on a 6 GB consumer GPU.
+Each byte starts as a soft mixture of all usable characters. Gradient descent trains the mixtures while they gradually harden into single characters. Coordinate descent and local search then refine the result. Evolutionary searches chose the feature formulas, over 315 candidate programs for the small sizes, 147 for `fashion995.py` and 1,369 for `fashion1009.py`. Everything ran in two days on a 6 GB consumer GPU.
 
 ## What we learned
 
@@ -74,13 +75,19 @@ Measured on held-out training images:
 - **One byte per ten weights has a cost.** With the same 144 features, unconstrained weights reach 87.5%, against about 83.7%.
 - **At 1 KB, better maps beat more frequencies.** Enlarging the small recipe gave about 86.5%. Adding gradients of gradients gave about 89% in the same short test.
 
-Two ideas failed in short pilot runs, which is not a verdict on the methods: a small ternary convolutional network (about 85%), and a one-hidden-layer network with weights made from powers (84% at best).
+### What did not work
+
+- **Oriented edges.** Separate maps for up to eight edge directions work well on MNIST digits. Here, none of the eight best 1 KB recipes used them.
+- **Fewer bytes at equal accuracy.** We aimed for 86.07% in 255 bytes or less. The best program, [`fashion248.py`](programs/fashion248.py), reached 85.83% and missed the target.
+- **More training signal.** Images shifted by one pixel, and soft labels from a convolutional network, brought no reliable gain (4 paired seeds).
+- **Other architectures.** A small ternary convolutional network (about 85%) and a one-hidden-layer network with weights made from powers (84% at best) failed in short pilot runs. That is not a verdict on the methods.
 
 ## Limits
 
-- **Test set.** It was read three times in total: for a first 256-byte attempt (82.72%), for the three small programs together, and for the 995-byte program. No weight was changed after its program's reading. The 269- and 374-byte rewrites came later and have no reading of their own: they inherit the scores of the originals because their answers are identical.
-- **Thin margin.** The 995-byte program passes 90% by 10 images out of 10,000, and it overfits a little (91.6% on training images).
-- **Selection data.** The split used to choose the finalists had already been seen by the first attempt and by two short rehearsals.
+- **Test set.** It was read four times in total: for a first 256-byte attempt (82.72%), for the first three small programs together, for the 995-byte program, and for the 248- and 1,009-byte programs together. No weight was changed after its program's reading. The 269- and 374-byte rewrites came later and have no reading of their own: they inherit the scores of the originals because their answers are identical.
+- **Small gain at 1 KB.** The 1,009-byte program beats the 995-byte one by 38 images out of 10,000, which is not conclusive alone (McNemar p = 0.12). Against the same 995-byte recipe retrained on the same images, it gains 0.78 points on 5,000 held-out images (p = 0.013).
+- **Overfitting.** The 995-byte program scores 91.6% on training images, against 90.1% on the test set.
+- **Selection data.** In the first two rounds, the split used to choose the finalists had already been seen by the first attempt and by two short rehearsals. The third round, which gave the 1,009-byte program, used images that had never served to choose anything, except that a tiny rehearsal scored its own discarded programs on them once.
 - **Shirts.** They remain the hardest class: 62.5% at 269 bytes and 71.4% at 995.
 - **No record claimed.** Smaller programs exist: [CrumbForge](https://github.com/joe10897/Crumbforge) reports 65.95% on Fashion-MNIST in 154 bytes. An earlier version of this page said that we had found no other program under 1 KB, which was wrong. There may be more.
 
@@ -89,7 +96,7 @@ Two ideas failed in short pilot runs, which is not a verdict on the methods: a s
 | Folder | Content |
 |---|---|
 | `programs/` | The classifiers and their SHA-256 sums |
-| `docs/` | The two protocols, written before the searches, with their deviations (in French) |
+| `docs/` | The three protocols, written before the searches, with their deviations (in French) |
 | `logs/` | The search logs, including the failed pilots |
 | `search/` | The search code, kept as it was run. It needs PyTorch and a CUDA GPU, and is not packaged for reuse |
 
@@ -102,6 +109,8 @@ On 27 December 2026, Miles Cranmer published a 154-byte Python program that read
 **Taken from the community that followed:** the shorter form `argmax([*b"..."]**c_[12:22]@...)`. We saw it in the ByteDigits [2] and byte-sized-classifiers [3] projects, and do not know who wrote it first. The MNIST byte golf bench [4] collects these programs.
 
 **Added here:** the Fashion-MNIST programs, maps with sorted rows and gradients of gradients, the search by gradually hardened mixtures of characters, and a protocol that keeps the test set apart.
+
+Storing weights as raw Latin-1 bytes is not new either. A [979-byte MNIST classifier without neural nets](https://github.com/CoreSheep/MNIST-Under-1KB-Without-Neural-Nets) already did it.
 
 Storing something small and generating many weights from it is an older idea in model compression. Two examples are HashedNets, where a hash function decides which connections share a weight [5], and Minimal Random Code Learning, which encodes a random set of weights [6]. We cite them as related work, not as sources of Cranmer's program.
 
